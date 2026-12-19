@@ -260,6 +260,63 @@
       display: flex;
       justify-content: flex-end;
     }
+    /* --- Cinta en diagonal fluida para celular --- */
+    .cinta-contenedor {
+      width: 100%;
+      overflow: hidden;
+      padding: 28px 0;
+      margin: 8px 0 28px;
+      position: relative;
+      /* Recorte suave en los bordes izquierdo y derecho */
+      -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+      mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    }
+
+    .cinta-angulo {
+      transform: rotate(-4deg) scale(1.05);
+      transform-origin: center;
+    }
+
+    .cinta-pista {
+      display: flex;
+      gap: 14px;
+      width: max-content;
+      animation: deslizar-cinta 22s linear infinite;
+      will-change: transform;
+    }
+
+    /* Si apoyan el dedo o el mouse, se frena para ver la foto */
+    .cinta-pista:hover,
+    .cinta-pista:active {
+      animation-play-state: paused;
+    }
+
+    .cinta-pista img {
+      width: 190px;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    @keyframes deslizar-cinta {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    /* En celulares más chicos, fotos un toque más compactas */
+    @media (max-width: 600px) {
+      .cinta-pista img {
+        width: 150px;
+        height: 105px;
+      }
+      .cinta-pista {
+        gap: 10px;
+        animation-duration: 18s;
+      }
+    }
   </style>
 </head>
 <body>
@@ -279,7 +336,26 @@
       <h1>Muebles a medida para tu hogar</h1>
       <p>Elegí un rubro para ver las distintas obras realizadas y entrá a cada proyecto para ver todas sus fotos.</p>
     </section>
-
+<div class="cinta-contenedor" id="cinta-fotos">
+      <div class="cinta-angulo">
+        <div class="cinta-pista">
+          <!-- Primera vuelta -->
+          <img src="fotos/cocina1.a.jpg.jpeg" alt="Cocina 1" loading="lazy">
+          <img src="fotos/placard1.a.jpeg" alt="Placard 1" loading="lazy">
+          <img src="fotos/baño2.a.jpeg" alt="Baño 2" loading="lazy">
+          <img src="fotos/cocina2.a.jpg.jpeg" alt="Cocina 2" loading="lazy">
+          <img src="fotos/placard2.a.jpeg" alt="Placard 2" loading="lazy">
+          <img src="fotos/baño3.a.jpeg" alt="Baño 3" loading="lazy">
+          <!-- Segunda vuelta (para el bucle sin cortes) -->
+          <img src="fotos/cocina1.a.jpg.jpeg" alt="Cocina 1" loading="lazy">
+          <img src="fotos/placard1.a.jpeg" alt="Placard 1" loading="lazy">
+          <img src="fotos/baño2.a.jpeg" alt="Baño 2" loading="lazy">
+          <img src="fotos/cocina2.a.jpg.jpeg" alt="Cocina 2" loading="lazy">
+          <img src="fotos/placard2.a.jpeg" alt="Placard 2" loading="lazy">
+          <img src="fotos/baño3.a.jpeg" alt="Baño 3" loading="lazy">
+        </div>
+      </div>
+    </div>
     <div class="barra-seccion" id="barra-seccion">
       <h2 id="titulo-seccion">Categorías</h2>
       <button class="btn btn-secundario" id="btn-volver" style="display: none;" onclick="volverCategorias()">
@@ -414,7 +490,7 @@
     const tituloSeccion = document.getElementById("titulo-seccion");
     const btnVolver = document.getElementById("btn-volver");
     const hero = document.getElementById("hero");
-
+    const cinta = document.getElementById("cinta-fotos");
     let fotosActuales = [];
     let indiceFoto = 0;
     let bloqueandoClic = false;
@@ -431,6 +507,7 @@
       pausarClics();
 
       hero.style.display = "block";
+      cinta.style.display = "block";
       btnVolver.style.display = "none";
       tituloSeccion.textContent = "Categorías";
       grid.innerHTML = "";
@@ -464,6 +541,7 @@
 
       pausarClics();
       hero.style.display = "none";
+      cinta.style.display = "none";
       btnVolver.style.display = "inline-block";
       tituloSeccion.textContent = cat.nombre;
       grid.innerHTML = "";
