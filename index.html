@@ -10,7 +10,7 @@
       color-scheme: dark;
       --naranja: #ea580c;
       --naranja-oscuro: #c2410c;
-      --naranja-brillo: rgba(234, 88, 12, 0.28);
+      --naranja-brillo: rgba(234, 88, 12, 0.32);
       --fondo: #0d0b14;
       --superficie: #161322;
       --superficie-alta: #1e1a2e;
@@ -29,11 +29,15 @@
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
-        radial-gradient(circle at 50% 0%, rgba(234, 88, 12, 0.14), transparent 52%),
+        radial-gradient(ellipse 75% 45% at 50% 4%, rgba(234, 88, 12, 0.24), transparent 62%),
+        radial-gradient(circle 420px at 88% 36%, rgba(249, 115, 22, 0.16), transparent 70%),
+        radial-gradient(ellipse 55% 38% at 24% 76%, rgba(234, 88, 12, 0.21), transparent 72%),
+        radial-gradient(ellipse 55% 40% at 78% 86%, rgba(194, 65, 12, 0.22), transparent 72%),
         var(--fondo);
       color: var(--texto);
       line-height: 1.55;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
     /* --- Persiana de entrada --- */
@@ -189,7 +193,7 @@
     .hero h1 .resaltado {
       color: var(--naranja);
       text-decoration: underline;
-      text-decoration-color: rgba(234, 88, 12, 0.45);
+      text-decoration-color: rgba(234, 88, 12, 0.5);
       text-underline-offset: 6px;
     }
 
@@ -213,8 +217,21 @@
       position: relative;
     }
 
+    .espiral-contenedor::before {
+      content: "";
+      position: absolute;
+      width: 320px;
+      height: 190px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(234, 88, 12, 0.24), transparent 72%);
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
     .espiral-anillo {
       position: relative;
+      z-index: 1;
       width: 180px;
       height: 120px;
       transform-style: preserve-3d;
@@ -287,12 +304,28 @@
     }
 
     .grid {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
       gap: 24px;
     }
 
+    .grid::before {
+      content: "";
+      position: absolute;
+      inset: -24px;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle 280px at 22% 35%, rgba(234, 88, 12, 0.16), transparent 72%),
+        radial-gradient(circle 300px at 78% 68%, rgba(249, 115, 22, 0.15), transparent 74%);
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
     .card {
+      position: relative;
+      z-index: 1;
       background: var(--superficie);
       border: 1px solid var(--borde);
       border-radius: 16px;
@@ -305,7 +338,7 @@
     .card:hover {
       transform: translateY(-4px);
       border-color: rgba(234, 88, 12, 0.55);
-      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.42), 0 0 28px rgba(234, 88, 12, 0.18);
     }
 
     .card-portada {
@@ -578,209 +611,4 @@
             titulo: "Baño 2",
             detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
             fotos: [
-              "fotos/baño2.a.jpeg"
-            ]
-          },
-          {
-            id: "bano-3",
-            titulo: "Baño 3",
-            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
-            fotos: [
-              "fotos/baño3.a.jpeg"
-            ]
-          },
-          {
-            id: "bano-1",
-            titulo: "Baño 1",
-            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
-            fotos: [
-              "fotos/baño1.a.jpeg",
-              "fotos/baño1.b.jpeg"
-            ]
-          }
-        ]
-      },
-      living: {
-        nombre: "Living",
-        descripcion: "Muebles para living realizados a medida.",
-        proyectos: [
-          {
-            id: "living-1",
-            titulo: "Living 1",
-            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
-            fotos: [
-              "fotos/living1.a.jpeg",
-              "fotos/living1.b.jpeg"
-            ]
-          },
-          {
-            id: "living-2",
-            titulo: "Living 2",
-            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
-            fotos: [
-              "fotos/living2.a.jpeg",
-              "fotos/living2.b.jpeg"
-            ]
-          }
-        ]
-      }
-    };
-
-    const grid = document.getElementById("grid-contenido");
-    const tituloSeccion = document.getElementById("titulo-seccion");
-    const btnVolver = document.getElementById("btn-volver");
-    const hero = document.getElementById("hero");
-    const espiral = document.getElementById("espiral-fotos");
-
-    let fotosActuales = [];
-    let indiceFoto = 0;
-    let bloqueandoClic = false;
-
-    function pausarClics() {
-      bloqueandoClic = true;
-      setTimeout(() => {
-        bloqueandoClic = false;
-      }, 180);
-    }
-
-    function volverCategorias() {
-      if (bloqueandoClic) return;
-      pausarClics();
-
-      hero.style.display = "block";
-      espiral.style.display = "flex";
-      btnVolver.style.display = "none";
-      tituloSeccion.textContent = "Categorías";
-      grid.innerHTML = "";
-      window.scrollTo({ top: 0, behavior: "instant" });
-
-      Object.entries(CATALOGO).forEach(([clave, cat]) => {
-        const primeraFoto = cat.proyectos[0] && cat.proyectos[0].fotos[0] ? cat.proyectos[0].fotos[0] : "";
-        let clasePosicion = "";
-        if (clave === "placards") clasePosicion = "arriba";
-        if (clave === "banos") clasePosicion = "abajo";
-
-        const card = document.createElement("article");
-        card.className = "card";
-        card.onclick = () => abrirCategoria(clave);
-        card.innerHTML = `
-          <img class="card-portada ${clasePosicion}" src="${primeraFoto}" alt="${cat.nombre}">
-          <div class="card-cuerpo">
-            <span class="badge">${cat.proyectos.length} proyecto(s)</span>
-            <h3>${cat.nombre}</h3>
-            <p>${cat.descripcion}</p>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function abrirCategoria(clave) {
-      if (bloqueandoClic) return;
-      const cat = CATALOGO[clave];
-      if (!cat) return;
-
-      pausarClics();
-      hero.style.display = "none";
-      espiral.style.display = "none";
-      btnVolver.style.display = "inline-block";
-      tituloSeccion.textContent = cat.nombre;
-      grid.innerHTML = "";
-      window.scrollTo({ top: 0, behavior: "instant" });
-
-      cat.proyectos.forEach((proy) => {
-        const portada = proy.fotos && proy.fotos[0] ? proy.fotos[0] : "";
-        let clasePosicion = "";
-        if (proy.id === "placard-1") clasePosicion = "arriba";
-        if (proy.id === "bano-2") clasePosicion = "abajo";
-
-        const card = document.createElement("article");
-        card.className = "card";
-        card.onclick = () => abrirProyecto(proy);
-        card.innerHTML = `
-          <img class="card-portada ${clasePosicion}" src="${portada}" alt="${proy.titulo}">
-          <div class="card-cuerpo">
-            <span class="badge">${proy.fotos.length} foto(s)</span>
-            <h3>${proy.titulo}</h3>
-            <p>${proy.detalle}</p>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function abrirProyecto(proyecto) {
-      if (bloqueandoClic) return;
-      fotosActuales = proyecto.fotos || [];
-      indiceFoto = 0;
-      document.getElementById("modal-titulo").textContent = proyecto.titulo;
-      document.getElementById("modal-descripcion").textContent = proyecto.detalle;
-
-      const textoWsp = encodeURIComponent(
-        `Hola J.L Amoblamientos, quería consultar por un mueble similar a "${proyecto.titulo}".`
-      );
-      document.getElementById("btn-consultar-proyecto").href =
-        `https://wa.me/${TELEFONO_WHATSAPP}?text=${textoWsp}`;
-
-      document.getElementById("modal-proyecto").classList.add("activo");
-      renderizarFotoActual();
-    }
-
-    function renderizarFotoActual() {
-      const imgPrincipal = document.getElementById("modal-foto");
-      const contador = document.getElementById("modal-contador");
-      const miniaturas = document.getElementById("modal-miniaturas");
-
-      if (!fotosActuales.length) return;
-
-      imgPrincipal.src = fotosActuales[indiceFoto];
-      contador.textContent = `${indiceFoto + 1} / ${fotosActuales.length}`;
-
-      miniaturas.innerHTML = "";
-      fotosActuales.forEach((ruta, idx) => {
-        const mini = document.createElement("img");
-        mini.src = ruta;
-        mini.className = idx === indiceFoto ? "activa" : "";
-        mini.onclick = () => {
-          indiceFoto = idx;
-          renderizarFotoActual();
-        };
-        miniaturas.appendChild(mini);
-      });
-    }
-
-    function cambiarFoto(delta) {
-      if (!fotosActuales.length) return;
-      indiceFoto = (indiceFoto + delta + fotosActuales.length) % fotosActuales.length;
-      renderizarFotoActual();
-    }
-
-    function cerrarModal() {
-      document.getElementById("modal-proyecto").classList.remove("activo");
-    }
-
-    function cerrarModalFondo(event) {
-      if (event.target.id === "modal-proyecto") {
-        cerrarModal();
-      }
-    }
-
-    function subirPersiana() {
-      const persiana = document.getElementById("persiana-jl");
-      if (persiana) {
-        setTimeout(() => {
-          persiana.classList.add("subir");
-        }, 850);
-      }
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", subirPersiana);
-    } else {
-      subirPersiana();
-    }
-
-    volverCategorias();
-  </script>
-</body>
-</html>
+              "fotos/baño2
