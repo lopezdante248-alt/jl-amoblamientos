@@ -21,7 +21,7 @@
       color-scheme: light;
     }
 
-- { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -370,4 +370,366 @@
       cursor: pointer;
       opacity: 0.65;
       border: 2px solid transparent;
-      flex-shrink:
+      flex-shrink: 0;
+    }
+
+    .miniaturas img.activa {
+      opacity: 1;
+      border-color: var(--naranja);
+    }
+
+    .modal-pie {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--borde);
+      display: flex;
+      justify-content: flex-end;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="persiana-jl" class="persiana-jl" aria-hidden="true">
+    <p class="persiana-jl__titulo">J.L Amoblamientos</p>
+    <p class="persiana-jl__sub">Muebles a medida</p>
+  </div>
+
+  <header>
+    <div class="nav">
+      <div class="logo" onclick="volverCategorias()">J.L <span>Amoblamientos</span></div>
+      <a class="btn" href="https://wa.me/5493464691877?text=Hola%20J.L%20Amoblamientos,%20quisiera%20consultar%20por%20un%20mueble" target="_blank">
+        WhatsApp
+      </a>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="hero" id="hero">
+      <span class="etiqueta">Diseño y fabricación a medida</span>
+      <h1>Muebles a medida para tu hogar</h1>
+      <p>Elegí un rubro para ver las distintas obras realizadas y entrá a cada proyecto para ver todas sus fotos.</p>
+    </section>
+
+    <div class="espiral-contenedor" id="espiral-fotos">
+      <div class="espiral-anillo">
+        <div class="espiral-item" style="--i: 0"><img src="fotos/cocina1.a.jpg.jpeg" alt="Cocina 1" loading="lazy"></div>
+        <div class="espiral-item" style="--i: 1"><img src="fotos/placard1.a.jpeg" alt="Placard 1" loading="lazy"></div>
+        <div class="espiral-item" style="--i: 2"><img src="fotos/baño2.a.jpeg" alt="Baño 2" loading="lazy"></div>
+        <div class="espiral-item" style="--i: 3"><img src="fotos/cocina2.a.jpg.jpeg" alt="Cocina 2" loading="lazy"></div>
+        <div class="espiral-item" style="--i: 4"><img src="fotos/placard2.a.jpeg" alt="Placard 2" loading="lazy"></div>
+        <div class="espiral-item" style="--i: 5"><img src="fotos/baño3.a.jpeg" alt="Baño 3" loading="lazy"></div>
+      </div>
+    </div>
+
+    <div class="barra-seccion" id="barra-seccion">
+      <h2 id="titulo-seccion">Categorías</h2>
+      <button class="btn btn-secundario" id="btn-volver" style="display: none;" onclick="volverCategorias()">
+        ← Volver a categorías
+      </button>
+    </div>
+
+    <div class="grid" id="grid-contenido"></div>
+  </main>
+
+  <div class="modal" id="modal-proyecto" onclick="cerrarModalFondo(event)">
+    <div class="modal-caja">
+      <div class="modal-cabecera">
+        <div>
+          <h3 id="modal-titulo">Proyecto</h3>
+          <p id="modal-descripcion" style="color: var(--texto-suave); font-size: 0.88rem;"></p>
+        </div>
+        <button class="btn btn-secundario" onclick="cerrarModal()">Cerrar ✕</button>
+      </div>
+
+      <img id="modal-foto" class="foto-principal" src="" alt="Foto del proyecto" />
+
+      <div class="controles-foto">
+        <button class="btn btn-secundario" onclick="cambiarFoto(-1)">← Anterior</button>
+        <span id="modal-contador" style="font-size: 0.9rem; font-weight: 600;">1 / 1</span>
+        <button class="btn" onclick="cambiarFoto(1)">Siguiente →</button>
+      </div>
+
+      <div class="miniaturas" id="modal-miniaturas"></div>
+
+      <div class="modal-pie">
+        <a id="btn-consultar-proyecto" class="btn" href="#" target="_blank">
+          Consultar por este proyecto
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TELEFONO_WHATSAPP = "5493464691877";
+
+    const CATALOGO = {
+      cocinas: {
+        nombre: "Cocinas",
+        descripcion: "Distintas cocinas realizadas a medida. Tocá una para ver todas sus fotos.",
+        proyectos: [
+          {
+            id: "cocina-1",
+            titulo: "Cocina 1",
+            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
+            fotos: [
+              "fotos/cocina1.a.jpg.jpeg",
+              "fotos/cocina1.b.jpg.jpeg",
+              "fotos/cocina1.c.jpg.jpeg",
+              "fotos/cocina1.d.jpg.jpeg"
+            ]
+          },
+          {
+            id: "cocina-2",
+            titulo: "Cocina 2",
+            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
+            fotos: [
+              "fotos/cocina2.a.jpg.jpeg",
+              "fotos/cocina2.b.jpg.jpeg",
+              "fotos/cocina2.c.jpg.jpeg",
+              "fotos/cocina2.d.jpg.jpeg"
+            ]
+          }
+        ]
+      },
+      placards: {
+        nombre: "Placards",
+        descripcion: "Placards con puertas corredizas e interiores a medida.",
+        proyectos: [
+          {
+            id: "placard-1",
+            titulo: "Placard 1",
+            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
+            fotos: [
+              "fotos/placard1.a.jpeg",
+              "fotos/placard1.b.jpeg",
+              "fotos/placard1.c.jpeg",
+              "fotos/placard1.d.jpeg"
+            ]
+          },
+          {
+            id: "placard-2",
+            titulo: "Placard 2",
+            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
+            fotos: [
+              "fotos/placard2.a.jpeg",
+              "fotos/placard2.b.jpeg",
+              "fotos/placard2.c.jpeg"
+            ]
+          }
+        ]
+      },
+      banos: {
+        nombre: "Baños",
+        descripcion: "Vanitorys y muebles de baño realizados a medida.",
+        proyectos: [
+          {
+            id: "bano-2",
+            titulo: "Baño 2",
+            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
+            fotos: [
+              "fotos/baño2.a.jpeg"
+            ]
+          },
+          {
+            id: "bano-3",
+            titulo: "Baño 3",
+            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
+            fotos: [
+              "fotos/baño3.a.jpeg"
+            ]
+          },
+          {
+            id: "bano-1",
+            titulo: "Baño 1",
+            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
+            fotos: [
+              "fotos/baño1.a.jpeg",
+              "fotos/baño1.b.jpeg"
+            ]
+          }
+        ]
+      },
+      living: {
+        nombre: "Living",
+        descripcion: "Muebles para living realizados a medida.",
+        proyectos: [
+          {
+            id: "living-1",
+            titulo: "Living 1",
+            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
+            fotos: [
+              "fotos/living1.a.jpeg",
+              "fotos/living1.b.jpeg"
+            ]
+          },
+          {
+            id: "living-2",
+            titulo: "Living 2",
+            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
+            fotos: [
+              "fotos/living2.a.jpeg",
+              "fotos/living2.b.jpeg"
+            ]
+          }
+        ]
+      }
+    };
+
+    const grid = document.getElementById("grid-contenido");
+    const tituloSeccion = document.getElementById("titulo-seccion");
+    const btnVolver = document.getElementById("btn-volver");
+    const hero = document.getElementById("hero");
+    const espiral = document.getElementById("espiral-fotos");
+
+    let fotosActuales = [];
+    let indiceFoto = 0;
+    let bloqueandoClic = false;
+
+    function pausarClics() {
+      bloqueandoClic = true;
+      setTimeout(() => {
+        bloqueandoClic = false;
+      }, 180);
+    }
+
+    function volverCategorias() {
+      if (bloqueandoClic) return;
+      pausarClics();
+
+      hero.style.display = "block";
+      espiral.style.display = "flex";
+      btnVolver.style.display = "none";
+      tituloSeccion.textContent = "Categorías";
+      grid.innerHTML = "";
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      Object.entries(CATALOGO).forEach(([clave, cat]) => {
+        const primeraFoto = cat.proyectos[0] && cat.proyectos[0].fotos[0] ? cat.proyectos[0].fotos[0] : "";
+        let clasePosicion = "";
+        if (clave === "placards") clasePosicion = "arriba";
+        if (clave === "banos") clasePosicion = "abajo";
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.onclick = () => abrirCategoria(clave);
+        card.innerHTML = `
+          <img class="card-portada ${clasePosicion}" src="${primeraFoto}" alt="${cat.nombre}">
+          <div class="card-cuerpo">
+            <span class="badge">${cat.proyectos.length} proyecto(s)</span>
+            <h3>${cat.nombre}</h3>
+            <p>${cat.descripcion}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function abrirCategoria(clave) {
+      if (bloqueandoClic) return;
+      const cat = CATALOGO[clave];
+      if (!cat) return;
+
+      pausarClics();
+      hero.style.display = "none";
+      espiral.style.display = "none";
+      btnVolver.style.display = "inline-block";
+      tituloSeccion.textContent = cat.nombre;
+      grid.innerHTML = "";
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      cat.proyectos.forEach((proy) => {
+        const portada = proy.fotos && proy.fotos[0] ? proy.fotos[0] : "";
+        let clasePosicion = "";
+        if (proy.id === "placard-1") clasePosicion = "arriba";
+        if (proy.id === "bano-2") clasePosicion = "abajo";
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.onclick = () => abrirProyecto(proy);
+        card.innerHTML = `
+          <img class="card-portada ${clasePosicion}" src="${portada}" alt="${proy.titulo}">
+          <div class="card-cuerpo">
+            <span class="badge">${proy.fotos.length} foto(s)</span>
+            <h3>${proy.titulo}</h3>
+            <p>${proy.detalle}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function abrirProyecto(proyecto) {
+      if (bloqueandoClic) return;
+      fotosActuales = proyecto.fotos || [];
+      indiceFoto = 0;
+      document.getElementById("modal-titulo").textContent = proyecto.titulo;
+      document.getElementById("modal-descripcion").textContent = proyecto.detalle;
+
+      const textoWsp = encodeURIComponent(
+        `Hola J.L Amoblamientos, quería consultar por un mueble similar a "${proyecto.titulo}".`
+      );
+      document.getElementById("btn-consultar-proyecto").href =
+        `https://wa.me/${TELEFONO_WHATSAPP}?text=${textoWsp}`;
+
+      document.getElementById("modal-proyecto").classList.add("activo");
+      renderizarFotoActual();
+    }
+
+    function renderizarFotoActual() {
+      const imgPrincipal = document.getElementById("modal-foto");
+      const contador = document.getElementById("modal-contador");
+      const miniaturas = document.getElementById("modal-miniaturas");
+
+      if (!fotosActuales.length) return;
+
+      imgPrincipal.src = fotosActuales[indiceFoto];
+      contador.textContent = `${indiceFoto + 1} / ${fotosActuales.length}`;
+
+      miniaturas.innerHTML = "";
+      fotosActuales.forEach((ruta, idx) => {
+        const mini = document.createElement("img");
+        mini.src = ruta;
+        mini.className = idx === indiceFoto ? "activa" : "";
+        mini.onclick = () => {
+          indiceFoto = idx;
+          renderizarFotoActual();
+        };
+        miniaturas.appendChild(mini);
+      });
+    }
+
+    function cambiarFoto(delta) {
+      if (!fotosActuales.length) return;
+      indiceFoto = (indiceFoto + delta + fotosActuales.length) % fotosActuales.length;
+      renderizarFotoActual();
+    }
+
+    function cerrarModal() {
+      document.getElementById("modal-proyecto").classList.remove("activo");
+    }
+
+    function cerrarModalFondo(event) {
+      if (event.target.id === "modal-proyecto") {
+        cerrarModal();
+      }
+    }
+
+    function subirPersiana() {
+      const persiana = document.getElementById("persiana-jl");
+      if (persiana) {
+        setTimeout(() => {
+          persiana.classList.add("subir");
+        }, 850);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", subirPersiana);
+    } else {
+      subirPersiana();
+    }
+
+    volverCategorias();
+  </script>
+</body>
+</html>
