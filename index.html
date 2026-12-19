@@ -52,14 +52,13 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transform: translateY(0);
-      transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.25s ease;
-      visibility: visible;
+      transform: translate3d(0, 0, 0);
+      transition: transform 2.25s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
     .persiana-jl.subir {
-      transform: translateY(-100%);
-      visibility: hidden;
+      transform: translate3d(0, -100%, 0);
       pointer-events: none;
     }
 
@@ -611,4 +610,53 @@
             titulo: "Baño 2",
             detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
             fotos: [
-              "fotos/baño2
+              "fotos/baño2.a.jpeg"
+            ]
+          },
+          {
+            id: "bano-3",
+            titulo: "Baño 3",
+            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
+            fotos: [
+              "fotos/baño3.a.jpeg"
+            ]
+          },
+          {
+            id: "bano-1",
+            titulo: "Baño 1",
+            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
+            fotos: [
+              "fotos/baño1.a.jpeg",
+              "fotos/baño1.b.jpeg"
+            ]
+          }
+        ]
+      },
+      living: {
+        nombre: "Living",
+        descripcion: "Muebles para living realizados a medida.",
+        proyectos: [
+          {
+            id: "living-1",
+            titulo: "Living 1",
+            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
+            fotos: [
+              "fotos/living1.a.jpeg",
+              "fotos/living1.b.jpeg"
+            ]
+          },
+          {
+            id: "living-2",
+            titulo: "Living 2",
+            detalle: "Trabajo a medida realizado por J.L Amoblamientos.",
+            fotos: [
+              "fotos/living2.a.jpeg",
+              "fotos/living2.b.jpeg"
+            ]
+          }
+        ]
+      }
+    };
+
+    const grid = document.getElementById("grid-contenido");
+    const tituloSeccion = document.getElementById
