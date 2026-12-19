@@ -212,7 +212,7 @@
       justify-content: center;
       overflow: hidden;
       perspective: 900px;
-      margin: 12px 0 34px;
+      margin: 12px 0 28px;
       position: relative;
     }
 
@@ -261,6 +261,12 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .accion-espiral {
+      display: flex;
+      justify-content: center;
+      margin: -8px 0 36px;
     }
 
     @keyframes girar-espiral {
@@ -495,13 +501,19 @@
 
     <div class="espiral-contenedor" id="espiral-fotos">
       <div class="espiral-anillo">
-        <div class="espiral-item" style="--i: 0"><img src="fotos/cocina1.a.jpg.jpeg" alt="Cocina 1" loading="lazy"></div>
-        <div class="espiral-item" style="--i: 1"><img src="fotos/placard1.a.jpeg" alt="Placard 1" loading="lazy"></div>
-        <div class="espiral-item" style="--i: 2"><img src="fotos/baño2.a.jpeg" alt="Baño 2" loading="lazy"></div>
-        <div class="espiral-item" style="--i: 3"><img src="fotos/cocina2.a.jpg.jpeg" alt="Cocina 2" loading="lazy"></div>
-        <div class="espiral-item" style="--i: 4"><img src="fotos/placard2.a.jpeg" alt="Placard 2" loading="lazy"></div>
-        <div class="espiral-item" style="--i: 5"><img src="fotos/baño3.a.jpeg" alt="Baño 3" loading="lazy"></div>
+        <div class="espiral-item" style="--i: 0"><img src="fotos/cocina1.a.jpg.jpeg" alt="Cocina 1"></div>
+        <div class="espiral-item" style="--i: 1"><img src="fotos/placard1.a.jpeg" alt="Placard 1"></div>
+        <div class="espiral-item" style="--i: 2"><img src="fotos/baño2.a.jpeg" alt="Baño 2"></div>
+        <div class="espiral-item" style="--i: 3"><img src="fotos/cocina2.a.jpg.jpeg" alt="Cocina 2"></div>
+        <div class="espiral-item" style="--i: 4"><img src="fotos/placard2.a.jpeg" alt="Placard 2"></div>
+        <div class="espiral-item" style="--i: 5"><img src="fotos/baño3.a.jpeg" alt="Baño 3"></div>
       </div>
+    </div>
+
+    <div class="accion-espiral" id="accion-espiral">
+      <a class="btn" href="https://wa.me/5493464691877?text=Hola%20J.L%20Amoblamientos,%20quisiera%20consultar%20un%20presupuesto%20por%20un%20mueble%20a%20medida" target="_blank">
+        Consultar presupuesto
+      </a>
     </div>
 
     <div class="barra-seccion" id="barra-seccion">
@@ -663,6 +675,7 @@
     const btnVolver = document.getElementById("btn-volver");
     const hero = document.getElementById("hero");
     const espiral = document.getElementById("espiral-fotos");
+    const accionEspiral = document.getElementById("accion-espiral");
 
     let fotosActuales = [];
     let indiceFoto = 0;
@@ -681,6 +694,7 @@
 
       hero.style.display = "block";
       espiral.style.display = "flex";
+      accionEspiral.style.display = "flex";
       btnVolver.style.display = "none";
       tituloSeccion.textContent = "Categorías";
       grid.innerHTML = "";
@@ -706,43 +720,7 @@
         grid.appendChild(card);
       });
     }
-const TODAS_LAS_FOTOS = Object.values(CATALOGO).flatMap((cat) =>
-      cat.proyectos.flatMap((proy) => proy.fotos || [])
-    );
 
-    const imgsEspiral = Array.from(document.querySelectorAll("#espiral-fotos .espiral-item img"));
-    let punteroFoto = 0;
-
-    if (TODAS_LAS_FOTOS.length > imgsEspiral.length && imgsEspiral.length > 0) {
-      const ritmosMs = [2400, 3100, 3800, 2700, 3500, 4200];
-
-      imgsEspiral.forEach((img, idx) => {
-        img.style.transition = "transform 0.35s ease, opacity 0.35s ease";
-
-        setTimeout(() => {
-          setInterval(() => {
-            punteroFoto = (punteroFoto + 1) % TODAS_LAS_FOTOS.length;
-            const siguienteFoto = TODAS_LAS_FOTOS[punteroFoto];
-
-            // Evita repetir exactamente la misma foto que ya está en otro hueco si hay suficientes
-            img.style.opacity = "0";
-            img.style.transform = "scale(0.84)";
-
-            setTimeout(() => {
-              img.src = siguienteFoto;
-              img.onload = () => {
-                img.style.opacity = "1";
-                img.style.transform = "scale(1)";
-              };
-              setTimeout(() => {
-                img.style.opacity = "1";
-                img.style.transform = "scale(1)";
-              }, 120);
-            }, 320);
-          }, ritmosMs[idx % ritmosMs.length]);
-        }, idx * 550);
-      });
-    }
     function abrirCategoria(clave) {
       if (bloqueandoClic) return;
       const cat = CATALOGO[clave];
@@ -751,6 +729,7 @@ const TODAS_LAS_FOTOS = Object.values(CATALOGO).flatMap((cat) =>
       pausarClics();
       hero.style.display = "none";
       espiral.style.display = "none";
+      accionEspiral.style.display = "none";
       btnVolver.style.display = "inline-block";
       tituloSeccion.textContent = cat.nombre;
       grid.innerHTML = "";
@@ -838,9 +817,47 @@ const TODAS_LAS_FOTOS = Object.values(CATALOGO).flatMap((cat) =>
     setTimeout(() => {
       const persiana = document.getElementById("persiana-jl");
       if (persiana) {
-        persiana.classList.add("subir");
+        persiana.style.pointerEvents = "none";
+        persiana.style.transform = "translate3d(0, -100%, 0)";
       }
     }, 850);
+
+    const TODAS_LAS_FOTOS = Object.values(CATALOGO).flatMap((cat) =>
+      cat.proyectos.flatMap((proy) => proy.fotos || [])
+    );
+
+    const imgsEspiral = Array.from(document.querySelectorAll("#espiral-fotos .espiral-item img"));
+    let punteroFoto = 0;
+
+    if (TODAS_LAS_FOTOS.length > imgsEspiral.length && imgsEspiral.length > 0) {
+      const ritmosMs = [2400, 3100, 3800, 2700, 3500, 4200];
+
+      imgsEspiral.forEach((img, idx) => {
+        img.style.transition = "transform 0.35s ease, opacity 0.35s ease";
+
+        setTimeout(() => {
+          setInterval(() => {
+            punteroFoto = (punteroFoto + 1) % TODAS_LAS_FOTOS.length;
+            const siguienteFoto = TODAS_LAS_FOTOS[punteroFoto];
+
+            img.style.opacity = "0";
+            img.style.transform = "scale(0.84)";
+
+            setTimeout(() => {
+              img.src = siguienteFoto;
+              img.onload = () => {
+                img.style.opacity = "1";
+                img.style.transform = "scale(1)";
+              };
+              setTimeout(() => {
+                img.style.opacity = "1";
+                img.style.transform = "scale(1)";
+              }, 120);
+            }, 320);
+          }, ritmosMs[idx % ritmosMs.length]);
+        }, idx * 550);
+      });
+    }
   </script>
 </body>
 </html>
