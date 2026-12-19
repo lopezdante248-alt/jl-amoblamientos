@@ -706,7 +706,43 @@
         grid.appendChild(card);
       });
     }
+const TODAS_LAS_FOTOS = Object.values(CATALOGO).flatMap((cat) =>
+      cat.proyectos.flatMap((proy) => proy.fotos || [])
+    );
 
+    const imgsEspiral = Array.from(document.querySelectorAll("#espiral-fotos .espiral-item img"));
+    let punteroFoto = 0;
+
+    if (TODAS_LAS_FOTOS.length > imgsEspiral.length && imgsEspiral.length > 0) {
+      const ritmosMs = [2400, 3100, 3800, 2700, 3500, 4200];
+
+      imgsEspiral.forEach((img, idx) => {
+        img.style.transition = "transform 0.35s ease, opacity 0.35s ease";
+
+        setTimeout(() => {
+          setInterval(() => {
+            punteroFoto = (punteroFoto + 1) % TODAS_LAS_FOTOS.length;
+            const siguienteFoto = TODAS_LAS_FOTOS[punteroFoto];
+
+            // Evita repetir exactamente la misma foto que ya está en otro hueco si hay suficientes
+            img.style.opacity = "0";
+            img.style.transform = "scale(0.84)";
+
+            setTimeout(() => {
+              img.src = siguienteFoto;
+              img.onload = () => {
+                img.style.opacity = "1";
+                img.style.transform = "scale(1)";
+              };
+              setTimeout(() => {
+                img.style.opacity = "1";
+                img.style.transform = "scale(1)";
+              }, 120);
+            }, 320);
+          }, ritmosMs[idx % ritmosMs.length]);
+        }, idx * 550);
+      });
+    }
     function abrirCategoria(clave) {
       if (bloqueandoClic) return;
       const cat = CATALOGO[clave];
