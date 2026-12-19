@@ -659,4 +659,152 @@
     };
 
     const grid = document.getElementById("grid-contenido");
-    const tituloSeccion = document.getElementById
+    const tituloSeccion = document.getElementById("titulo-seccion");
+    const btnVolver = document.getElementById("btn-volver");
+    const hero = document.getElementById("hero");
+    const espiral = document.getElementById("espiral-fotos");
+
+    let fotosActuales = [];
+    let indiceFoto = 0;
+    let bloqueandoClic = false;
+
+    function pausarClics() {
+      bloqueandoClic = true;
+      setTimeout(() => {
+        bloqueandoClic = false;
+      }, 180);
+    }
+
+    function volverCategorias() {
+      if (bloqueandoClic) return;
+      pausarClics();
+
+      hero.style.display = "block";
+      espiral.style.display = "flex";
+      btnVolver.style.display = "none";
+      tituloSeccion.textContent = "Categorías";
+      grid.innerHTML = "";
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      Object.entries(CATALOGO).forEach(([clave, cat]) => {
+        const primeraFoto = cat.proyectos[0] && cat.proyectos[0].fotos[0] ? cat.proyectos[0].fotos[0] : "";
+        let clasePosicion = "";
+        if (clave === "placards") clasePosicion = "arriba";
+        if (clave === "banos") clasePosicion = "abajo";
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.onclick = () => abrirCategoria(clave);
+        card.innerHTML = `
+          <img class="card-portada ${clasePosicion}" src="${primeraFoto}" alt="${cat.nombre}">
+          <div class="card-cuerpo">
+            <span class="badge">${cat.proyectos.length} proyecto(s)</span>
+            <h3>${cat.nombre}</h3>
+            <p>${cat.descripcion}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function abrirCategoria(clave) {
+      if (bloqueandoClic) return;
+      const cat = CATALOGO[clave];
+      if (!cat) return;
+
+      pausarClics();
+      hero.style.display = "none";
+      espiral.style.display = "none";
+      btnVolver.style.display = "inline-block";
+      tituloSeccion.textContent = cat.nombre;
+      grid.innerHTML = "";
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      cat.proyectos.forEach((proy) => {
+        const portada = proy.fotos && proy.fotos[0] ? proy.fotos[0] : "";
+        let clasePosicion = "";
+        if (proy.id === "placard-1") clasePosicion = "arriba";
+        if (proy.id === "bano-2") clasePosicion = "abajo";
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.onclick = () => abrirProyecto(proy);
+        card.innerHTML = `
+          <img class="card-portada ${clasePosicion}" src="${portada}" alt="${proy.titulo}">
+          <div class="card-cuerpo">
+            <span class="badge">${proy.fotos.length} foto(s)</span>
+            <h3>${proy.titulo}</h3>
+            <p>${proy.detalle}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function abrirProyecto(proyecto) {
+      if (bloqueandoClic) return;
+      fotosActuales = proyecto.fotos || [];
+      indiceFoto = 0;
+      document.getElementById("modal-titulo").textContent = proyecto.titulo;
+      document.getElementById("modal-descripcion").textContent = proyecto.detalle;
+
+      const textoWsp = encodeURIComponent(
+        `Hola J.L Amoblamientos, quería consultar por un mueble similar a "${proyecto.titulo}".`
+      );
+      document.getElementById("btn-consultar-proyecto").href =
+        `https://wa.me/${TELEFONO_WHATSAPP}?text=${textoWsp}`;
+
+      document.getElementById("modal-proyecto").classList.add("activo");
+      renderizarFotoActual();
+    }
+
+    function renderizarFotoActual() {
+      const imgPrincipal = document.getElementById("modal-foto");
+      const contador = document.getElementById("modal-contador");
+      const miniaturas = document.getElementById("modal-miniaturas");
+
+      if (!fotosActuales.length) return;
+
+      imgPrincipal.src = fotosActuales[indiceFoto];
+      contador.textContent = `${indiceFoto + 1} / ${fotosActuales.length}`;
+
+      miniaturas.innerHTML = "";
+      fotosActuales.forEach((ruta, idx) => {
+        const mini = document.createElement("img");
+        mini.src = ruta;
+        mini.className = idx === indiceFoto ? "activa" : "";
+        mini.onclick = () => {
+          indiceFoto = idx;
+          renderizarFotoActual();
+        };
+        miniaturas.appendChild(mini);
+      });
+    }
+
+    function cambiarFoto(delta) {
+      if (!fotosActuales.length) return;
+      indiceFoto = (indiceFoto + delta + fotosActuales.length) % fotosActuales.length;
+      renderizarFotoActual();
+    }
+
+    function cerrarModal() {
+      document.getElementById("modal-proyecto").classList.remove("activo");
+    }
+
+    function cerrarModalFondo(event) {
+      if (event.target.id === "modal-proyecto") {
+        cerrarModal();
+      }
+    }
+
+    volverCategorias();
+
+    setTimeout(() => {
+      const persiana = document.getElementById("persiana-jl");
+      if (persiana) {
+        persiana.classList.add("subir");
+      }
+    }, 850);
+  </script>
+</body>
+</html>
