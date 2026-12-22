@@ -238,8 +238,7 @@
       will-change: transform;
     }
 
-    .espiral-contenedor:hover .espiral-anillo,
-    .espiral-contenedor:active .espiral-anillo {
+    .espiral-contenedor:hover .espiral-anillo {
       animation-play-state: paused;
     }
 
@@ -861,21 +860,44 @@
     setTimeout(() => {
       const persiana = document.getElementById("persiana-jl");
       if (persiana) {
-        persiana.style.pointerEvents = "none";
-        persiana.style.transform = "translate3d(0, -100%, 0)";
+        persiana.classList.add("subir");
       }
     }, 850);
 
-   const TODAS_LAS_FOTOS = Object.values(CATALOGO).flatMap((cat) =>
+    const TODAS_LAS_FOTOS = Object.values(CATALOGO).flatMap((cat) =>
       cat.proyectos.flatMap((proy) => proy.fotos || [])
     );
 
     const imgsEspiral = Array.from(document.querySelectorAll("#espiral-fotos .espiral-item img"));
     let punteroFoto = 0;
+    let turnoSlot = 0;
 
     if (TODAS_LAS_FOTOS.length > imgsEspiral.length && imgsEspiral.length > 0) {
-      const ritmosMs = [2400, 3100, 3800, 2700, 3500, 4200];
-      // ... todo hasta el cierre del script
+      imgsEspiral.forEach((img) => {
+        img.loading = "eager";
+        img.decoding = "async";
+        img.style.transition = "opacity 0.25s ease";
+      });
+
+      setInterval(() => {
+        const img = imgsEspiral[turnoSlot % imgsEspiral.length];
+        turnoSlot++;
+
+        punteroFoto = (punteroFoto + 1) % TODAS_LAS_FOTOS.length;
+        const siguienteFoto = TODAS_LAS_FOTOS[punteroFoto];
+
+        const precarga = new Image();
+        precarga.decoding = "async";
+        precarga.onload = () => {
+          img.style.opacity = "0";
+          setTimeout(() => {
+            img.src = siguienteFoto;
+            img.style.opacity = "1";
+          }, 180);
+        };
+        precarga.src = siguienteFoto;
+      }, 2200);
+    }
   </script>
 </body>
 </html>
