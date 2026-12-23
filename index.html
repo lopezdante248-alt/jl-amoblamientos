@@ -214,6 +214,7 @@
       perspective: 900px;
       margin: 12px 0 28px;
       position: relative;
+      touch-action: pan-y;
     }
 
     .espiral-contenedor::before {
@@ -238,8 +239,10 @@
       will-change: transform;
     }
 
-    .espiral-contenedor:hover .espiral-anillo {
-      animation-play-state: paused;
+    @media (hover: hover) and (pointer: fine) {
+      .espiral-contenedor:hover .espiral-anillo {
+        animation-play-state: paused;
+      }
     }
 
     .espiral-item {
